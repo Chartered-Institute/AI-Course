@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Ready Accountant | CIBA</title>
+<style>
+  :root {
+    --primary: #0A2662;
+    --primary-light: #235390;
+    --accent: #BAEC11;
+    --accent-dark: #89A143;
+    --teal: #08C9C6;
+    --teal-dark: #069e9c;
+    --magenta: #D4289A;
+    --success: #06d6a0;
+    --warning: #ffd166;
+    --danger: #ef476f;
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --text-light: #555;
+    --border: #e0e6ed;
+    --radius: 14px;
+    --shadow: 0 4px 24px rgba(10,38,98,0.08);
+    --shadow-hover: 0 8px 32px rgba(10,38,98,0.14);
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; }
+
+  /* ═══ ENTRY SCREEN ═══ */
+  .entry-screen { min-height: 100vh; background: linear-gradient(160deg, var(--primary) 0%, #0d3278 40%, var(--primary-light) 100%); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 24px; position: relative; overflow: hidden; }
+  .entry-screen::before { content: ''; position: absolute; top: -30%; right: -20%; width: 600px; height: 600px; background: radial-gradient(circle, rgba(186,236,17,0.08) 0%, transparent 70%); border-radius: 50%; }
+  .entry-screen::after { content: ''; position: absolute; bottom: -20%; left: -15%; width: 500px; height: 500px; background: radial-gradient(circle, rgba(8,201,198,0.06) 0%, transparent 70%); border-radius: 50%; }
+  .entry-inner { position: relative; z-index: 1; max-width: 680px; width: 100%; text-align: center; }
+  .bot-avatar { width: 120px; height: auto; margin-bottom: 20px; filter: drop-shadow(0 4px 20px rgba(186,236,17,0.3)); animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .entry-badge { display: inline-block; background: rgba(186,236,17,0.15); border: 1px solid rgba(186,236,17,0.3); color: var(--accent); padding: 6px 18px; border-radius: 30px; font-size: 0.82rem; font-weight: 700; letter-spacing: 1px; margin-bottom: 20px; text-transform: uppercase; }
+  .entry-title { font-size: clamp(2.2rem,6vw,3.2rem); font-weight: 900; margin-bottom: 16px; letter-spacing: -1px; line-height: 1.15; }
+  .entry-title span { color: var(--accent); }
+  .entry-desc { font-size: 1.1rem; opacity: 0.85; margin-bottom: 40px; line-height: 1.7; }
+  .entry-menu { display: flex; flex-direction: column; gap: 12px; max-width: 520px; margin: 0 auto; }
+  .menu-btn { display: flex; align-items: center; gap: 14px; padding: 16px 24px; background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.12); border-radius: 12px; color: #fff; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.3s; text-align: left; backdrop-filter: blur(4px); }
+  .menu-btn:hover { background: rgba(186,236,17,0.12); border-color: rgba(186,236,17,0.4); transform: translateX(6px); }
+  .menu-btn .menu-num { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 800; flex-shrink: 0; }
+  .menu-num.green { background: var(--accent); color: var(--primary); }
+  .menu-num.teal { background: var(--teal); color: #fff; }
+  .menu-num.mag { background: var(--magenta); color: #fff; }
+  .menu-num.navy { background: var(--primary-light); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+  .menu-btn .menu-label { flex: 1; }
+  .menu-btn .menu-arrow { opacity: 0.4; font-size: 1.1rem; transition: opacity 0.3s; }
+  .menu-btn:hover .menu-arrow { opacity: 1; }
+  .start-full-btn { display: inline-flex; align-items: center; gap: 10px; margin-top: 28px; padding: 16px 36px; background: linear-gradient(135deg, var(--accent), #a8d40f); color: var(--primary); border: none; border-radius: 12px; font-size: 1.05rem; font-weight: 800; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 20px rgba(186,236,17,0.3); letter-spacing: -0.3px; }
+  .start-full-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(186,236,17,0.45); }
+
+  /* ═══ MICRO-JOURNEY SECTIONS ═══ */
+  .micro-section { display: none; }
+  .micro-section.active { display: block; }
+  .micro-header { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: #fff; padding: 48px 24px 40px; text-align: center; }
+  .micro-header .back-link { display: inline-flex; align-items: center; gap: 6px; color: rgba(255,255,255,0.6); font-size: 0.85rem; font-weight: 600; cursor: pointer; margin-bottom: 16px; transition: color 0.2s; border: none; background: none; }
+  .micro-header .back-link:hover { color: var(--accent); }
+  .micro-header h2 { font-size: 1.8rem; font-weight: 800; margin-bottom: 6px; }
+  .micro-header .micro-tag { display: inline-block; background: rgba(186,236,17,0.15); color: var(--accent); padding: 4px 14px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 8px; }
+  .micro-body { max-width: 700px; margin: -24px auto 40px; padding: 0 24px; }
+  .micro-card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 32px; margin-bottom: 20px; }
+  .scenario-box { background: linear-gradient(135deg, #f8f9ff, #f0f7ff); border-left: 4px solid var(--teal); border-radius: 10px; padding: 20px 24px; margin-bottom: 24px; }
+  .scenario-box .scenario-label { font-size: 0.75rem; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .scenario-box p { font-size: 0.95rem; color: var(--text); line-height: 1.7; }
+  .insight-box { background: linear-gradient(135deg, #fff8e8, #fff5e0); border-left: 4px solid var(--warning); border-radius: 10px; padding: 16px 20px; margin: 20px 0; }
+  .insight-box .insight-label { font-size: 0.75rem; font-weight: 700; color: #cc8800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .risk-box { background: linear-gradient(135deg, #fff0f3, #ffe8ed); border-left: 4px solid var(--danger); border-radius: 10px; padding: 16px 20px; margin: 20px 0; }
+  .risk-box .risk-label { font-size: 0.75rem; font-weight: 700; color: var(--danger); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .reveal-box { background: #f7f9fc; border-radius: 10px; padding: 20px 24px; margin: 20px 0; display: none; }
+  .reveal-box.show { display: block; animation: fadeIn 0.4s ease; }
+  .reveal-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; background: var(--primary); color: #fff; border: none; border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .reveal-btn:hover { background: var(--primary-light); }
+  .next-menu { background: linear-gradient(135deg, #f8fbf0, #f0f7e6); border: 1.5px solid rgba(186,236,17,0.25); border-radius: 12px; padding: 24px; margin-top: 28px; }
+  .next-menu h4 { font-size: 0.95rem; font-weight: 700; color: var(--primary); margin-bottom: 14px; }
+  .next-menu .next-options { display: flex; flex-direction: column; gap: 8px; }
+  .next-opt { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: #fff; border: 1.5px solid var(--border); border-radius: 10px; cursor: pointer; font-size: 0.9rem; font-weight: 600; color: var(--primary); transition: all 0.2s; }
+  .next-opt:hover { border-color: var(--accent); background: rgba(186,236,17,0.05); }
+  .next-opt .opt-icon { font-size: 1.1rem; }
+
+  /* ═══ HERO ═══ */
+  .hero { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 50%, #0d3278 100%); color: #fff; padding: 60px 24px 50px; text-align: center; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle at 30% 70%, rgba(186,236,17,0.08) 0%, transparent 50%), radial-gradient(circle at 70% 30%, rgba(8,201,198,0.06) 0%, transparent 50%); animation: shimmer 12s ease-in-out infinite alternate; }
+  @keyframes shimmer { 0% { transform: translate(0,0) rotate(0deg); } 100% { transform: translate(-5%,5%) rotate(3deg); } }
+  .hero > * { position: relative; z-index: 1; }
+  .hero-badge { display: inline-block; background: rgba(186,236,17,0.2); border: 1px solid rgba(186,236,17,0.4); color: var(--accent); padding: 6px 18px; border-radius: 30px; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 20px; text-transform: uppercase; }
+  .hero h1 { font-size: clamp(2rem,5vw,3rem); font-weight: 800; margin-bottom: 16px; letter-spacing: -0.5px; }
+  .hero h1 span { color: var(--accent); }
+  .hero p { font-size: 1.15rem; max-width: 640px; margin: 0 auto 20px; opacity: 0.9; }
+  .hero-meta { display: flex; justify-content: center; gap: 28px; flex-wrap: wrap; margin-top: 10px; }
+  .hero-meta .meta-item { display: flex; align-items: center; gap: 8px; font-size: 0.95rem; opacity: 0.85; }
+  .not-sure-link { display: inline-block; margin-top: 16px; color: var(--accent); font-size: 0.88rem; font-weight: 600; cursor: pointer; opacity: 0.8; transition: opacity 0.2s; border: none; background: none; text-decoration: underline; }
+  .not-sure-link:hover { opacity: 1; }
+
+  /* ═══ PHASES ═══ */
+  .phase-section { display: none; }
+  .phase-section.active { display: block; }
+
+  /* ═══ PROGRESS ═══ */
+  .progress-container { max-width: 900px; margin: -28px auto 0; padding: 0 24px; position: relative; z-index: 2; }
+  .progress-card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px 28px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .progress-card .label { font-weight: 700; font-size: 0.95rem; color: var(--primary); white-space: nowrap; }
+  .progress-bar-bg { flex: 1; height: 12px; background: #e8edf3; border-radius: 10px; overflow: hidden; min-width: 200px; }
+  .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--teal)); border-radius: 10px; transition: width 0.6s cubic-bezier(.4,0,.2,1); }
+  .progress-text { font-weight: 700; font-size: 1rem; color: var(--teal); min-width: 40px; text-align: right; }
+
+  /* ═══ WRAPPER ═══ */
+  .course-wrapper { max-width: 900px; margin: 36px auto 60px; padding: 0 24px; }
+
+  /* ═══ SCENARIO OPENER (MODULE) ═══ */
+  .module-scenario { background: linear-gradient(135deg, #f0f8ff, #f5f0ff); border: 1.5px solid #e0e8f5; border-radius: 12px; padding: 20px 24px; margin-bottom: 20px; }
+  .module-scenario .scenario-label { font-size: 0.75rem; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .module-scenario p { font-size: 0.92rem; color: var(--text); }
+  .module-scenario .scenario-q { font-weight: 700; color: var(--primary); margin-top: 8px; font-style: italic; }
+
+  /* ═══ ASSESSMENT ═══ */
+  .assessment-card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 36px 32px; margin-bottom: 24px; }
+  .assessment-card h2 { font-size: 1.4rem; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
+  .assessment-card .subtitle { font-size: 0.95rem; color: var(--text-light); margin-bottom: 28px; }
+  .assessment-q { margin-bottom: 24px; }
+  .assessment-q p { font-size: 0.95rem; font-weight: 600; margin-bottom: 10px; }
+  .assessment-q .q-number { color: var(--teal); font-weight: 700; }
+  .assessment-options { display: flex; flex-direction: column; gap: 8px; }
+  .assessment-option { padding: 12px 16px; background: #f7f9fc; border: 2px solid var(--border); border-radius: 10px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s; user-select: none; }
+  .assessment-option:hover { border-color: var(--teal); background: rgba(8,201,198,0.04); }
+  .assessment-option.selected { border-color: var(--teal); background: rgba(8,201,198,0.08); color: #0077b6; font-weight: 600; }
+  .score-display { text-align: center; padding: 32px 20px; animation: fadeIn 0.5s ease; }
+  .score-circle { width: 120px; height: 120px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 2rem; font-weight: 800; color: #fff; }
+  .score-circle.low { background: linear-gradient(135deg, var(--danger), #f78da7); }
+  .score-circle.mid { background: linear-gradient(135deg, var(--warning), #ffba08); color: var(--primary); }
+  .score-circle.high { background: linear-gradient(135deg, var(--success), #1b9aaa); }
+  .score-label { font-size: 1.1rem; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+  .score-desc { font-size: 0.92rem; color: var(--text-light); max-width: 480px; margin: 0 auto; }
+  .comparison-row { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; margin: 24px 0; }
+  .comparison-box { text-align: center; padding: 20px 28px; background: #f7f9fc; border-radius: 12px; min-width: 160px; }
+  .comparison-box .comp-label { font-size: 0.8rem; color: var(--text-light); text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .comparison-box .comp-score { font-size: 2rem; font-weight: 800; }
+  .comparison-box .comp-score.pre-color { color: var(--danger); }
+  .comparison-box .comp-score.post-color { color: var(--success); }
+  .comparison-box .comp-score.arrow-color { color: var(--teal); }
+
+  /* ═══ BUTTONS ═══ */
+  .primary-btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 32px; background: linear-gradient(135deg, var(--teal), var(--teal-dark)); color: #fff; border: none; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 16px rgba(8,201,198,0.25); margin-top: 16px; }
+  .primary-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(8,201,198,0.35); }
+  .primary-btn:disabled { background: #ccc; box-shadow: none; cursor: not-allowed; transform: none; }
+  .primary-btn.secondary { background: linear-gradient(135deg, var(--primary), var(--primary-light)); box-shadow: 0 4px 16px rgba(10,38,98,0.2); }
+  .primary-btn.success-btn { background: linear-gradient(135deg, var(--accent), #a8d40f); color: var(--primary); box-shadow: 0 4px 16px rgba(186,236,17,0.3); }
+
+  /* ═══ MODULE ═══ */
+  .module { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 20px; overflow: hidden; transition: box-shadow 0.3s; }
+  .module:hover { box-shadow: var(--shadow-hover); }
+  .module-header { display: flex; align-items: center; gap: 16px; padding: 22px 28px; cursor: pointer; user-select: none; transition: background 0.2s; }
+  .module-header:hover { background: #f7f9fc; }
+  .module-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0; color: #fff; }
+  .module-icon.blue { background: linear-gradient(135deg, var(--teal), var(--teal-dark)); }
+  .module-icon.purple { background: linear-gradient(135deg, #7b2ff7, #c77dff); }
+  .module-icon.green { background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: var(--primary); }
+  .module-icon.orange { background: linear-gradient(135deg, #ff8800, #ffba08); }
+  .module-icon.red { background: linear-gradient(135deg, var(--magenta), #e85cb5); }
+  .module-icon.teal { background: linear-gradient(135deg, var(--primary), var(--primary-light)); }
+  .module-info { flex: 1; }
+  .module-info h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 3px; color: var(--primary); }
+  .module-info p { font-size: 0.88rem; color: var(--text-light); }
+  .module-info .time-est { font-size: 0.78rem; color: var(--teal); font-weight: 600; margin-top: 3px; }
+  .module-status { display: flex; align-items: center; gap: 10px; }
+  .status-badge { font-size: 0.78rem; font-weight: 600; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.3px; }
+  .status-badge.locked { background: #eee; color: #999; }
+  .status-badge.available { background: rgba(8,201,198,0.12); color: var(--teal-dark); }
+  .status-badge.completed { background: rgba(186,236,17,0.15); color: var(--accent-dark); }
+  .chevron { font-size: 1.2rem; color: #bbb; transition: transform 0.3s; }
+  .module.open .chevron { transform: rotate(180deg); }
+  .module-body { max-height: 0; overflow: hidden; transition: max-height 0.5s cubic-bezier(.4,0,.2,1); }
+  .module.open .module-body { max-height: 8000px; }
+  .module-content { padding: 0 28px 28px; border-top: 1px solid var(--border); }
+
+  /* ═══ LESSONS ═══ */
+  .lesson-list { margin-top: 20px; }
+  .lesson { padding: 16px 20px; background: #f7f9fc; border-radius: 10px; margin-bottom: 10px; border-left: 4px solid var(--teal); animation: fadeIn 0.3s ease; }
+  .lesson h4 { font-size: 0.98rem; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
+  .lesson p, .lesson ul { font-size: 0.9rem; color: var(--text-light); }
+  .lesson ul { padding-left: 20px; margin-top: 6px; }
+  .lesson ul li { margin-bottom: 5px; }
+  .lesson .key-term { display: inline-block; background: rgba(8,201,198,0.1); color: #0077b6; padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 0.82rem; }
+  .lesson .example-box { margin-top: 10px; padding: 12px 16px; background: #fff; border-radius: 8px; border: 1px solid var(--border); font-size: 0.88rem; }
+  .lesson .example-box strong { color: var(--primary); }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ═══ MODULE NAVIGATION ═══ */
+  .module-nav { margin-top: 24px; padding: 20px; background: linear-gradient(135deg, #f8fbf0, #f0f7e6); border: 1.5px solid rgba(186,236,17,0.2); border-radius: 12px; }
+  .module-nav h4 { font-size: 0.9rem; font-weight: 700; color: var(--primary); margin-bottom: 12px; }
+  .module-nav-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mnav-btn { padding: 8px 16px; background: #fff; border: 1.5px solid var(--border); border-radius: 8px; font-size: 0.82rem; font-weight: 600; color: var(--primary); cursor: pointer; transition: all 0.2s; }
+  .mnav-btn:hover { border-color: var(--accent); background: rgba(186,236,17,0.06); }
+
+  /* ═══ QUIZ ═══ */
+  .quiz-section { margin-top: 24px; padding: 24px; background: linear-gradient(135deg, #f0f8ff, #f5f0ff); border-radius: 12px; border: 1px solid #e0e8f5; }
+  .quiz-section h4 { font-size: 1rem; font-weight: 700; color: var(--primary); margin-bottom: 16px; }
+  .quiz-question { margin-bottom: 18px; }
+  .quiz-question p { font-size: 0.92rem; font-weight: 600; margin-bottom: 10px; color: var(--text); }
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-option { padding: 11px 16px; background: #fff; border: 2px solid #e0e6ed; border-radius: 10px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s; user-select: none; }
+  .quiz-option:hover { border-color: var(--teal); background: rgba(8,201,198,0.04); }
+  .quiz-option.correct { border-color: var(--success); background: rgba(6,214,160,0.08); color: #059669; font-weight: 600; }
+  .quiz-option.incorrect { border-color: var(--danger); background: rgba(239,71,111,0.06); color: var(--danger); }
+  .quiz-option.disabled { pointer-events: none; opacity: 0.7; }
+  .quiz-feedback { margin-top: 8px; padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; display: none; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct { background: rgba(6,214,160,0.1); color: #059669; }
+  .quiz-feedback.incorrect { background: rgba(239,71,111,0.08); color: var(--danger); }
+  .complete-btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 24px; padding: 12px 28px; background: linear-gradient(135deg, var(--accent), #a8d40f); color: var(--primary); border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 16px rgba(186,236,17,0.25); }
+  .complete-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(186,236,17,0.35); }
+  .complete-btn:disabled { background: #ccc; color: #888; box-shadow: none; cursor: not-allowed; transform: none; }
+
+  /* ═══ FORM ═══ */
+  .form-card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 40px 36px; max-width: 560px; margin: 0 auto; }
+  .form-card h2 { font-size: 1.3rem; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
+  .form-card .subtitle { font-size: 0.9rem; color: var(--text-light); margin-bottom: 28px; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 0.88rem; font-weight: 600; color: var(--primary); margin-bottom: 6px; }
+  .form-group label .required { color: var(--danger); }
+  .form-group input, .form-group select { width: 100%; padding: 12px 16px; border: 2px solid var(--border); border-radius: 10px; font-size: 0.92rem; font-family: inherit; transition: border-color 0.2s; background: #fff; }
+  .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--teal); }
+  .form-group .error-msg { color: var(--danger); font-size: 0.8rem; margin-top: 4px; display: none; }
+  .form-group.error input, .form-group.error select { border-color: var(--danger); }
+  .form-group.error .error-msg { display: block; }
+  .form-check { display: flex; align-items: flex-start; gap: 10px; margin-top: 20px; }
+  .form-check input[type="checkbox"] { margin-top: 3px; accent-color: var(--teal); width: 18px; height: 18px; cursor: pointer; }
+  .form-check label { font-size: 0.85rem; color: var(--text-light); cursor: pointer; }
+
+  /* ═══ CERTIFICATE ═══ */
+  .certificate-section { display: none; text-align: center; padding: 50px 24px; animation: fadeIn 0.6s ease; }
+  .certificate-section.show { display: block; }
+  .certificate-card { max-width: 650px; margin: 0 auto; padding: 52px 44px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); border-radius: 20px; color: #fff; position: relative; overflow: hidden; }
+  .certificate-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5l5 10 10 2-7 8 1 11-9-5-9 5 1-11-7-8 10-2z' fill='rgba(255,255,255,0.03)'/%3E%3C/svg%3E"); pointer-events: none; }
+  .certificate-card > * { position: relative; }
+  .certificate-card .trophy { font-size: 3.5rem; margin-bottom: 16px; }
+  .certificate-card h2 { font-size: 1.6rem; margin-bottom: 8px; }
+  .certificate-card p { opacity: 0.85; font-size: 1rem; margin-bottom: 6px; }
+  .certificate-card .cert-name { font-size: 1.35rem; font-weight: 800; color: var(--accent); margin: 12px 0; }
+  .certificate-card .line { height: 2px; background: rgba(255,255,255,0.2); margin: 20px auto; width: 60%; }
+  .download-cert-btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 20px; padding: 14px 32px; background: rgba(186,236,17,0.2); backdrop-filter: blur(4px); border: 2px solid rgba(186,236,17,0.4); color: #fff; border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: all 0.3s; }
+  .download-cert-btn:hover { background: rgba(186,236,17,0.35); }
+
+  footer { text-align: center; padding: 30px 24px; color: var(--text-light); font-size: 0.85rem; }
+  footer a { color: var(--teal); text-decoration: none; }
+
+  @media (max-width: 600px) {
+    .module-header { padding: 16px 18px; gap: 12px; }
+    .module-content { padding: 0 18px 20px; }
+    .module-icon { width: 40px; height: 40px; font-size: 1.2rem; }
+    .progress-card { padding: 16px 20px; }
+    .form-card { padding: 28px 20px; }
+    .assessment-card { padding: 28px 20px; }
+    .hero-meta { gap: 14px; }
+    .comparison-row { gap: 12px; }
+    .comparison-box { min-width: 100px; padding: 14px 16px; }
+    .entry-screen { padding: 30px 16px; }
+    .micro-body { padding: 0 16px; }
+    .micro-card { padding: 24px 20px; }
+  }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ ENTRY SCREEN ═══════════ -->
+<div id="entryScreen" class="entry-screen">
+  <div class="entry-inner">
+    <img src="data:image/png;base64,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" alt="CIBA AI Bot" class="bot-avatar">
+    <div class="entry-badge">CIBA Learning</div>
+    <h1 class="entry-title">AI Ready <span>Accountant</span></h1>
+    <p class="entry-desc">AI is becoming a core skill for accountants. This experience helps you understand it, use it, and apply it properly in your work.</p>
+    <div class="entry-menu">
+      <button class="menu-btn" onclick="showMicro('understand')">
+        <span class="menu-num green">1</span>
+        <span class="menu-label">Understand AI in accounting</span>
+        <span class="menu-arrow">&#8594;</span>
+      </button>
+      <button class="menu-btn" onclick="showMicro('use')">
+        <span class="menu-num teal">2</span>
+        <span class="menu-label">Use AI in your work</span>
+        <span class="menu-arrow">&#8594;</span>
+      </button>
+      <button class="menu-btn" onclick="showMicro('wrong')">
+        <span class="menu-num mag">3</span>
+        <span class="menu-label">Where AI goes wrong</span>
+        <span class="menu-arrow">&#8594;</span>
+      </button>
+      <button class="menu-btn" onclick="showMicro('comply')">
+        <span class="menu-num navy">4</span>
+        <span class="menu-label">Apply AI professionally (risk &amp; compliance)</span>
+        <span class="menu-arrow">&#8594;</span>
+      </button>
+    </div>
+    <button class="start-full-btn" onclick="startFullCourse()">&#9654;&#65039; Start Full Training Programme</button>
+  </div>
+</div>
+
+<!-- ═══════════ MICRO 1: UNDERSTAND AI ═══════════ -->
+<div class="micro-section" id="micro-understand">
+  <div class="micro-header">
+    <button class="back-link" onclick="backToEntry()">&#8592; Back to menu</button>
+    <h2>Understand AI in Accounting</h2>
+    <div class="micro-tag">Quick Insight &bull; 3 min read</div>
+  </div>
+  <div class="micro-body">
+    <div class="micro-card">
+      <div class="scenario-box">
+        <div class="scenario-label">Scenario</div>
+        <p>You import 200 bank transactions into your accounting software. Without touching a single entry, the system categorises 180 of them correctly &mdash; office supplies, client payments, utility bills. Last year, your junior took three hours to do this manually.</p>
+      </div>
+      <p style="font-size:0.95rem;line-height:1.7;margin-bottom:16px;"><strong>That&rsquo;s AI at work.</strong> Artificial Intelligence refers to computer systems that perform tasks normally requiring human intelligence &mdash; recognising patterns, making decisions, and learning from experience. In accounting, AI is already handling transaction categorisation, invoice matching, anomaly detection, and even drafting client communications.</p>
+      <div class="insight-box">
+        <div class="insight-label">Key Risk Insight</div>
+        <p style="font-size:0.9rem;">AI learns from <strong>past data</strong>. If your historical categorisation contains errors, the AI will learn and repeat those errors at scale. Always validate AI output before relying on it.</p>
+      </div>
+    </div>
+    <div class="next-menu">
+      <h4>What do you want to do next?</h4>
+      <div class="next-options">
+        <button class="next-opt" onclick="showMicro('use')"><span class="opt-icon">&#128187;</span> Try using AI in your work</button>
+        <button class="next-opt" onclick="showMicro('wrong')"><span class="opt-icon">&#9888;&#65039;</span> See where AI goes wrong</button>
+        <button class="next-opt" onclick="startFullCourse()"><span class="opt-icon">&#127891;</span> Start full training programme</button>
+        <button class="next-opt" onclick="backToEntry()"><span class="opt-icon">&#9776;</span> Return to main menu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MICRO 2: USE AI ═══════════ -->
+<div class="micro-section" id="micro-use">
+  <div class="micro-header">
+    <button class="back-link" onclick="backToEntry()">&#8592; Back to menu</button>
+    <h2>Use AI in Your Work</h2>
+    <div class="micro-tag">Hands-On &bull; 4 min read</div>
+  </div>
+  <div class="micro-body">
+    <div class="micro-card">
+      <div class="scenario-box">
+        <div class="scenario-label">Scenario</div>
+        <p>Your client asks for a summary of the new IFRS 18 changes and how it affects their management commentary. You have 30 minutes before the meeting.</p>
+      </div>
+      <p style="font-size:0.95rem;line-height:1.7;margin-bottom:16px;"><strong>Try this:</strong> Open an AI tool (like ChatGPT or Claude) and type:<br><em>&ldquo;I am a South African business accountant. Summarise the key changes in IFRS 18 and explain how they affect management commentary for a mid-size manufacturing company. Use plain language.&rdquo;</em></p>
+      <p style="font-size:0.95rem;line-height:1.7;margin-bottom:16px;">Good prompts are specific, provide professional context, define the output format, and set constraints. The better your prompt, the better the output.</p>
+      <div class="risk-box">
+        <div class="risk-label">Limitation</div>
+        <p style="font-size:0.9rem;">AI tools may generate content that sounds authoritative but is factually incorrect. This is called a <strong>hallucination</strong>. Never send AI-generated technical content to a client without verifying it against the actual standard or legislation.</p>
+      </div>
+    </div>
+    <div class="next-menu">
+      <h4>What do you want to do next?</h4>
+      <div class="next-options">
+        <button class="next-opt" onclick="showMicro('wrong')"><span class="opt-icon">&#9888;&#65039;</span> See where AI goes wrong</button>
+        <button class="next-opt" onclick="showMicro('comply')"><span class="opt-icon">&#128274;</span> Learn about risk &amp; compliance</button>
+        <button class="next-opt" onclick="startFullCourse()"><span class="opt-icon">&#127891;</span> Start full training programme</button>
+        <button class="next-opt" onclick="backToEntry()"><span class="opt-icon">&#9776;</span> Return to main menu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MICRO 3: WHERE AI GOES WRONG ═══════════ -->
+<div class="micro-section" id="micro-wrong">
+  <div class="micro-header">
+    <button class="back-link" onclick="backToEntry()">&#8592; Back to menu</button>
+    <h2>Where AI Goes Wrong</h2>
+    <div class="micro-tag">Critical Thinking &bull; 4 min read</div>
+  </div>
+  <div class="micro-body">
+    <div class="micro-card">
+      <div class="scenario-box">
+        <div class="scenario-label">Scenario</div>
+        <p>You ask an AI tool: <em>&ldquo;What is the penalties and interest rate for late provisional tax payments under the Tax Administration Act?&rdquo;</em></p>
+        <p style="margin-top:10px;">The AI responds confidently: <em>&ldquo;Under the Tax Administration Act, a penalty of 20% of the unpaid tax is levied, plus interest at the prescribed rate of 10.5% per annum.&rdquo;</em></p>
+      </div>
+      <p style="font-size:0.95rem;font-weight:700;color:var(--primary);margin-bottom:12px;">Pause and think: Does this look right to you?</p>
+      <button class="reveal-btn" onclick="revealAnswer(this)">&#128269; Reveal what went wrong</button>
+      <div class="reveal-box">
+        <p style="font-size:0.92rem;line-height:1.7;margin-bottom:12px;"><strong>What went wrong:</strong> The AI blended information from different provisions. The actual penalty structure under sections 213 and 215 of the Tax Administration Act is more nuanced &mdash; penalties vary between 10% and 20% depending on the circumstances, and interest rates are updated periodically by SARS. The specific figures the AI quoted were plausible but inaccurate.</p>
+        <p style="font-size:0.92rem;line-height:1.7;"><strong>Why this matters:</strong> If you included these figures in a client letter or tax computation, you would be providing incorrect professional advice. The AI doesn&rsquo;t know the current rate &mdash; it generates the most statistically likely response.</p>
+      </div>
+    </div>
+    <div class="micro-card">
+      <h4 style="font-size:0.95rem;font-weight:700;color:var(--primary);margin-bottom:12px;">How to check AI outputs:</h4>
+      <ul style="font-size:0.9rem;padding-left:20px;color:var(--text-light);">
+        <li style="margin-bottom:8px;">Always verify specific figures, rates, and dates against primary sources</li>
+        <li style="margin-bottom:8px;">Cross-reference legislation by section number, not just by topic</li>
+        <li style="margin-bottom:8px;">Treat AI output as a first draft, never as a final product</li>
+        <li>If it sounds too neat and confident, that&rsquo;s a red flag &mdash; look deeper</li>
+      </ul>
+    </div>
+    <div class="next-menu">
+      <h4>What do you want to do next?</h4>
+      <div class="next-options">
+        <button class="next-opt" onclick="showMicro('comply')"><span class="opt-icon">&#128274;</span> Apply AI professionally (risk &amp; compliance)</button>
+        <button class="next-opt" onclick="showMicro('use')"><span class="opt-icon">&#128187;</span> Try using AI in your work</button>
+        <button class="next-opt" onclick="startFullCourse()"><span class="opt-icon">&#127891;</span> Start full training programme</button>
+        <button class="next-opt" onclick="backToEntry()"><span class="opt-icon">&#9776;</span> Return to main menu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MICRO 4: APPLY PROFESSIONALLY ═══════════ -->
+<div class="micro-section" id="micro-comply">
+  <div class="micro-header">
+    <button class="back-link" onclick="backToEntry()">&#8592; Back to menu</button>
+    <h2>Apply AI Professionally</h2>
+    <div class="micro-tag">Risk &amp; Compliance &bull; 4 min read</div>
+  </div>
+  <div class="micro-body">
+    <div class="micro-card">
+      <div class="scenario-box">
+        <div class="scenario-label">Scenario</div>
+        <p>A client emails you a PDF of their financial statements and asks you to <em>&ldquo;run it through AI&rdquo;</em> to identify areas of concern before the audit. The PDF contains the company name, director names, ID numbers, and full bank account details.</p>
+      </div>
+      <p style="font-size:0.95rem;font-weight:700;color:var(--primary);margin-bottom:12px;">Can you use AI in this situation?</p>
+      <button class="reveal-btn" onclick="revealAnswer(this)">&#128269; See the answer</button>
+      <div class="reveal-box">
+        <p style="font-size:0.92rem;line-height:1.7;margin-bottom:12px;"><strong>Not without safeguards.</strong> Uploading this document to a public AI tool would constitute <strong>processing of personal information</strong> under POPIA. The AI provider becomes an operator (data processor), and you may be transferring data across borders without adequate protection.</p>
+        <p style="font-size:0.92rem;line-height:1.7;margin-bottom:12px;"><strong>Professional responsibility:</strong> If you sign off on AI-assisted work, you carry full professional liability &mdash; just as if an article clerk prepared it. AI is a tool, not a substitute for your judgement.</p>
+        <p style="font-size:0.92rem;line-height:1.7;"><strong>What you should do:</strong></p>
+        <ul style="font-size:0.9rem;padding-left:20px;color:var(--text-light);margin-top:6px;">
+          <li style="margin-bottom:6px;">Anonymise the data before using any AI tool (remove names, ID numbers, bank details)</li>
+          <li style="margin-bottom:6px;">Use enterprise AI tools with data protection agreements</li>
+          <li style="margin-bottom:6px;">Check your firm&rsquo;s AI usage policy</li>
+          <li>Document how AI was used in your working papers</li>
+        </ul>
+      </div>
+    </div>
+    <div class="next-menu">
+      <h4>What do you want to do next?</h4>
+      <div class="next-options">
+        <button class="next-opt" onclick="showMicro('understand')"><span class="opt-icon">&#129302;</span> Understand AI fundamentals</button>
+        <button class="next-opt" onclick="showMicro('use')"><span class="opt-icon">&#128187;</span> Try using AI in your work</button>
+        <button class="next-opt" onclick="startFullCourse()"><span class="opt-icon">&#127891;</span> Start full training programme</button>
+        <button class="next-opt" onclick="backToEntry()"><span class="opt-icon">&#9776;</span> Return to main menu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ COURSE HERO ═══════════ -->
+<section class="hero" id="courseHero" style="display:none;">
+  <div class="hero-badge">CIBA Learning Programme</div>
+  <h1>AI Essentials for <span>Accountants</span></h1>
+  <p>A comprehensive introduction to artificial intelligence &mdash; what it is, how to use it, and the ethical considerations every accounting professional needs to know.</p>
+  <div class="hero-meta">
+    <div class="meta-item"><span>&#128337;</span> Estimated: 2&ndash;3 hours</div>
+    <div class="meta-item"><span>&#128218;</span> 6 Modules</div>
+    <div class="meta-item"><span>&#127942;</span> Certificate on completion</div>
+  </div>
+  <button class="not-sure-link" onclick="backToEntry()">&#8592; Not sure where to start? Try the AI Readiness Journey first.</button>
+</section>
+
+<!-- ═══════════ PHASE 1: PRE-ASSESSMENT ═══════════ -->
+<div class="phase-section" id="phase-pre">
+  <div class="course-wrapper">
+    <div class="assessment-card">
+      <h2>&#128202; Pre-Course AI Readiness Assessment</h2>
+      <p class="subtitle">Answer these 10 questions to measure your current AI knowledge. Don&rsquo;t worry about getting them right &mdash; this helps us personalise your learning journey.</p>
+      <div id="preQuestions"></div>
+      <div style="text-align:center;">
+        <button class="primary-btn" id="submitPreBtn" onclick="submitPreAssessment()" disabled>Submit &amp; See My Score</button>
+      </div>
+      <div id="preResults" style="display:none;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ PHASE 2: COURSE ═══════════ -->
+<div class="phase-section" id="phase-course">
+  <div class="progress-container">
+    <div class="progress-card">
+      <span class="label">Course Progress</span>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+      <span class="progress-text" id="progressText">0%</span>
+    </div>
+  </div>
+  <div class="course-wrapper">
+
+    <!-- MODULE 1 -->
+    <div class="module" data-module="1">
+      <div class="module-header" onclick="toggleModule(1)">
+        <div class="module-icon blue">&#129302;</div>
+        <div class="module-info">
+          <h3>Module 1: What Is Artificial Intelligence?</h3>
+          <p>Core definitions, history, and types of AI</p>
+          <div class="time-est">&#9201; ~20 min</div>
+        </div>
+        <div class="module-status"><span class="status-badge available" id="badge-1">Available</span><span class="chevron">&#9660;</span></div>
+      </div>
+      <div class="module-body"><div class="module-content">
+        <div class="module-scenario">
+          <div class="scenario-label">Scenario</div>
+          <p>Your firm just adopted new software that &ldquo;uses AI&rdquo; to categorise transactions. A colleague asks: <em>&ldquo;But what actually IS artificial intelligence?&rdquo;</em></p>
+          <p class="scenario-q">Could you explain it clearly?</p>
+        </div>
+        <div class="lesson-list">
+        <div class="lesson"><h4>1.1 &mdash; Defining AI</h4><p>Artificial Intelligence refers to computer systems designed to perform tasks that normally require human intelligence &mdash; recognising patterns, making decisions, understanding language, and learning from experience.</p><div class="example-box"><strong>Accounting context:</strong> When your accounting software automatically categorises a bank transaction as &ldquo;Office Supplies&rdquo; based on the vendor name &mdash; that&rsquo;s AI pattern recognition at work.</div></div>
+        <div class="lesson"><h4>1.2 &mdash; Key Terminology</h4><p>Essential terms for every accounting professional:</p><ul>
+          <li><span class="key-term">Machine Learning (ML)</span> &mdash; AI that learns from data rather than following explicit rules</li>
+          <li><span class="key-term">Deep Learning</span> &mdash; A subset of ML using neural networks with many layers</li>
+          <li><span class="key-term">Natural Language Processing (NLP)</span> &mdash; AI that understands and generates human language</li>
+          <li><span class="key-term">Large Language Model (LLM)</span> &mdash; AI trained on massive text datasets (e.g. ChatGPT, Claude)</li>
+          <li><span class="key-term">Algorithm</span> &mdash; A set of rules or steps a computer follows to solve a problem</li>
+          <li><span class="key-term">Training Data</span> &mdash; The information used to teach an AI model</li>
+        </ul></div>
+        <div class="lesson"><h4>1.3 &mdash; Types of AI</h4><ul>
+          <li><strong>Narrow AI (ANI)</strong> &mdash; Designed for a specific task (e.g. fraud detection, invoice matching). All AI that exists today.</li>
+          <li><strong>General AI (AGI)</strong> &mdash; Hypothetical AI that can perform any intellectual task a human can. Does not yet exist.</li>
+          <li><strong>Generative AI</strong> &mdash; AI that creates new content (text, images, code) based on patterns in training data.</li>
+        </ul></div>
+        <div class="lesson"><h4>1.4 &mdash; A Brief History</h4><ul>
+          <li><strong>1956</strong> &mdash; Term &ldquo;Artificial Intelligence&rdquo; coined at Dartmouth Conference</li>
+          <li><strong>1997</strong> &mdash; IBM&rsquo;s Deep Blue defeats chess world champion</li>
+          <li><strong>2011</strong> &mdash; IBM Watson wins Jeopardy!, demonstrating NLP</li>
+          <li><strong>2022</strong> &mdash; ChatGPT launches, bringing generative AI mainstream</li>
+          <li><strong>2023&ndash;2026</strong> &mdash; Rapid adoption across accounting, audit, and finance</li>
+        </ul></div>
+      </div>
+      <div class="quiz-section" data-quiz="1"><h4>Knowledge Check &mdash; Module 1</h4>
+        <div class="quiz-question" data-correct="b"><p>1. Which type of AI is designed to perform a single specific task?</p><div class="quiz-options"><div class="quiz-option" data-value="a" onclick="selectAnswer(this)">a) General AI (AGI)</div><div class="quiz-option" data-value="b" onclick="selectAnswer(this)">b) Narrow AI (ANI)</div><div class="quiz-option" data-value="c" onclick="selectAnswer(this)">c) Generative AI</div></div><div class="quiz-feedback"></div></div>
+        <div class="quiz-question" data-correct="c"><p>2. What does &ldquo;NLP&rdquo; stand for?</p><div class="quiz-options"><div class="quiz-option" data-value="a" onclick="selectAnswer(this)">a) New Learning Protocol</div><div class="quiz-option" data-value="b" onclick="selectAnswer(this)">b) Neural Logic Processing</div><div class="quiz-option" data-value="c" onclick="selectAnswer(this)">c) Natural Language Processing</div></div><div class="quiz-feedback"></div></div>
+      </div>
+      <div class="module-nav"><h4>What do you want to do next?</h4><div class="module-nav-opts">
+        <button class="mnav-btn" onclick="completeModule(1)">&#10003; Complete &amp; continue</button>
+        <button class="mnav-btn" onclick="backToEntry()">&#9776; Main menu</button>
+      </div></div>
+      <button class="complete-btn" onclick="completeModule(1)" disabled id="complete-1">&#10003; Mark Module as Complete</button>
+      </div></div>
+    </div>
+
+    <!-- MODULE 2 -->
+    <div class="module" data-module="2">
+      <div class="module-header" onclick="toggleModule(2)">
+        <div class="module-icon purple">&#9881;&#65039;</div>
+        <div class="module-info">
+          <h3>Module 2: How AI Actually Works</h3>
+          <p>Demystifying the technology behind the tools</p>
+          <div class="time-est">&#9201; ~25 min</div>
+        </div>
+        <div class="module-status"><span class="status-badge locked" id="badge-2">Locked</span><span class="chevron">&#9660;</span></div>
+      </div>
+      <div class="module-body"><div class="module-content">
+        <div class="module-scenario">
+          <div class="scenario-label">Scenario</div>
+          <p>A client asks how their new AI-powered fraud detection system actually &ldquo;learns&rdquo; to spot unusual transactions.</p>
+          <p class="scenario-q">Do you know how to explain it?</p>
+        </div>
+        <div class="lesson-list">
+        <div class="lesson"><h4>2.1 &mdash; Machine Learning Basics</h4><p>Traditional software follows hard-coded rules. Machine Learning flips this &mdash; you give the system thousands of examples and it figures out the rules itself.</p><div class="example-box"><strong>Think of it this way:</strong> Instead of writing 500 rules for classifying expenses, you show the AI 10 000 previously classified transactions and it learns the patterns on its own.</div></div>
+        <div class="lesson"><h4>2.2 &mdash; Training, Models &amp; Inference</h4><ul>
+          <li><span class="key-term">Training</span> &mdash; Feeding data to an algorithm so it learns patterns</li>
+          <li><span class="key-term">Model</span> &mdash; The result of training &mdash; a mathematical representation of learned patterns</li>
+          <li><span class="key-term">Inference</span> &mdash; Applying a trained model to new, unseen data</li>
+        </ul><div class="example-box"><strong>Accounting analogy:</strong> Training is like an article clerk learning from thousands of journal entries. The model is their accumulated expertise. Inference is when they categorise a new transaction they&rsquo;ve never seen before.</div></div>
+        <div class="lesson"><h4>2.3 &mdash; How Generative AI Works</h4><p>Tools like ChatGPT use transformer architecture &mdash; they predict the most likely next word in a sequence. They don&rsquo;t &ldquo;understand&rdquo; content like humans; they recognise statistical patterns.</p><ul>
+          <li><span class="key-term">Prompt</span> &mdash; The instruction you give the AI</li>
+          <li><span class="key-term">Token</span> &mdash; A chunk of text (~&frac34; of a word) the AI processes</li>
+          <li><span class="key-term">Hallucination</span> &mdash; When AI generates plausible but factually incorrect content</li>
+          <li><span class="key-term">Context Window</span> &mdash; The amount of text the AI can &ldquo;remember&rdquo; in one conversation</li>
+        </ul></div>
+        <div class="lesson"><h4>2.4 &mdash; Prompt Engineering Basics</h4><p>Good prompts for accounting work should:</p><ul>
+          <li>Be specific (&ldquo;Summarise this trial balance variance&rdquo; vs &ldquo;Look at this data&rdquo;)</li>
+          <li>Provide context (&ldquo;I&rsquo;m a tax practitioner reviewing a SARS assessment&hellip;&rdquo;)</li>
+          <li>Define the format (&ldquo;Give me a bullet-point list of&hellip;&rdquo;)</li>
+          <li>Set constraints (&ldquo;Only consider South African tax legislation&rdquo;)</li>
+        </ul></div>
+      </div>
+      <div class="quiz-section" data-quiz="2"><h4>Knowledge Check &mdash; Module 2</h4>
+        <div class="quiz-question" data-correct="b"><p>1. What is a &ldquo;hallucination&rdquo; in AI?</p><div class="quiz-options"><div class="quiz-option" data-value="a" onclick="selectAnswer(this)">a) When the AI system crashes</div><div class="quiz-option" data-value="b" onclick="selectAnswer(this)">b) When AI generates plausible but incorrect information</div><div class="quiz-option" data-value="c" onclick="selectAnswer(this)">c) When a user misreads AI output</div></div><div class="quiz-feedback"></div></div>
+        <div class="quiz-question" data-correct="a"><p>2. The main advantage of ML over rule-based systems is:</p><div class="quiz-options"><div class="quiz-option" data-value="a" onclick="selectAnswer(this)">a) It learns patterns from data instead of hard-coded rules</div><div class="quiz-option" data-value="b" onclick="selectAnswer(this)">b) It runs faster on older computers</div><div class="quiz-option" data-value="c" onclick="selectAnswer(this)">c) It never makes mistakes</div></div><div class="quiz-feedback"></div></div>
+      </div>
+      <div class="module-nav"><h4>What do you want to do next?</h4><div class="module-nav-opts">
+        <button class="mnav-btn" onclick="completeModule(2)">&#10003; Complete &amp; continue</button>
+        <button class="mnav-btn" onclick="backToEntry()">&#9776; Main menu</button>
+      </div></div>
+      <button class="complete-btn" onclick="completeModule(2)" disabled id="complete-2">&#10003; Mark Module as Complete</button>
+      </div></div>
+    </div>
+
+    <!-- MODULE 3 -->
+    <div class="module" data-module="3">
+      <div class="module-header" onclick="toggleModule(3)">
+        <div class="module-icon green">&#128202;</div>
+        <div class="module-info">
+          <h3>Module 3: AI Tools Transforming Accounting</h3>
+          <p>Practical tools and real-world applications</p>
+          <div class="time-est">&#9201; ~25 min</div>
+        </div>
+        <div class="module-status"><span class="status-badge locked" id="badge-3">Locked</span><span class="chevron">&#9660;</span></div>
+      </div>
+      <div class="module-body"><div class="module-content">
+        <div class="module-scenario">
+          <div class="scenario-label">Scenario</div>
+          <p>Your firm is reviewing its tech stack. The managing partner asks: <em>&ldquo;Which of our day-to-day tasks could AI actually help with right now?&rdquo;</em></p>
+          <p class="scenario-q">What would you include in your answer?</p>
+        </div>
+        <div class="lesson-list">
+        <div class="lesson"><h4>3.1 &mdash; AI in Bookkeeping &amp; Data Entry</h4><ul>
+          <li><strong>OCR + AI extraction</strong> &mdash; Scanning invoices and auto-populating accounting systems</li>
+          <li><strong>Smart categorisation</strong> &mdash; Auto-classifying transactions based on learned patterns</li>
+          <li><strong>Bank reconciliation</strong> &mdash; AI matching bank feeds to GL entries</li>
+        </ul><div class="example-box"><strong>Tools in practice:</strong> Xero, Sage, Dext, Hubdoc, and Docuclipper use AI to extract and categorise financial data from source documents.</div></div>
+        <div class="lesson"><h4>3.2 &mdash; AI in Audit &amp; Assurance</h4><ul>
+          <li><strong>Full-population testing</strong> &mdash; Analyse 100% of transactions instead of sampling</li>
+          <li><strong>Anomaly detection</strong> &mdash; Flagging unusual journal entries or after-hours postings</li>
+          <li><strong>Risk assessment</strong> &mdash; Predictive models to identify high-risk areas</li>
+          <li><strong>Document review</strong> &mdash; AI reading contracts to extract key terms</li>
+        </ul></div>
+        <div class="lesson"><h4>3.3 &mdash; AI in Tax</h4><ul>
+          <li><strong>Tax research</strong> &mdash; AI searching legislation, case law, and SARS rulings</li>
+          <li><strong>Compliance automation</strong> &mdash; Auto-populating tax returns</li>
+          <li><strong>Transfer pricing</strong> &mdash; Analysing comparable transactions across jurisdictions</li>
+          <li><strong>Tax planning</strong> &mdash; Modelling scenarios and their tax implications</li>
+        </ul></div>
+        <div class="lesson"><h4>3.4 &mdash; AI in Advisory &amp; FP&amp;A</h4><ul>
+          <li><strong>Cash flow forecasting</strong> &mdash; Predicting future cash positions</li>
+          <li><strong>Scenario modelling</strong> &mdash; AI-powered &ldquo;what if&rdquo; analysis</li>
+          <li><strong>Report generation</strong> &mdash; Drafting management reports from financial data</li>
+        </ul></div>
+        <div class="lesson"><h4>3.5 &mdash; Generative AI for Daily Work</h4><ul>
+          <li>Drafting client emails, engagement letters, and proposals</li>
+          <li>Summarising lengthy regulations or technical guidance</li>
+          <li>Creating Excel formulas and explaining complex spreadsheets</li>
+          <li>Preparing meeting notes and action items</li>
+        </ul></div>
+      </div>
+      <div class="quiz-section" data-quiz="3"><h4>Knowledge Check &mdash; Module 3</h4>
+        <div class="quiz-question" data-correct="c"><p>1. A key advantage of AI-driven audit is:</p><div class="quiz-options"><div class="quiz-option" data-value="a" onclick="selectAnswer(this)">a) It eliminates auditors entirely</div><div class="quiz-option" data-value="b" onclick="selectAnswer(this)">b) It is always cheaper</div><div class="quiz-option" data-value="c" onclick="selectAnswer(this)">c) It can analyse 100% of transactions instead of a sample</div></div><div class="quiz-feedback"></div></div>
+        <div class="quiz-question" data-correct="b"><p>2. Which is an example of generative AI in accounting?</p><div class="quiz-options"><div class="quiz-option" data-value="a" onclick="selectAnswer(this)">a) A calculator computing depreciation</div><div class="quiz-option" data-value="b" onclick="selectAnswer(this)">b) An AI drafting a management report from financial data</div><div class="quiz-option" data-value="c" onclick="selectAnswer(this)">c) A spreadsheet sorting data alphabetically</div></div><div class="quiz-feedback"></div></div>
+      </div>
+      <div class="module-nav"><h4>What do you want to do next?</h4><div class="module-nav-opts">
+        <button class="mnav-btn" onclick="completeModule(3)">&#10003; Complete &amp; continue</button>
+        <button class="mnav-btn" onclick="backToEntry()">&#9776; Main menu</button>
+      </div></div>
+      <button class="complete-btn" onclick="completeModule(3)" disabled id="complete-3">&#10003; Mark Module as Complete</button>
+      </div></div>
+    </div>
+
+    <!-- MODULE 4 -->
+    <div class="module" data-module="4">
+      <div class="module-header" onclick="toggleModule(4)">
+        <div class="module-icon orange">&#128274;</div>
+        <div class="module-info">
+          <h3>Module 4: Data Privacy &amp; Confidentiality</h3>
+          <p>Protecting client data in the age of AI</p>
+          <div class="time-est">&#9201; ~20 min</div>
+        </div>
+        <div class="module-status"><span class="status-badge locked" id="badge-4">Locked</span><span class="chevron">&#9660;</span></div>
+      </div>
+      <div class="module-body"><div class="module-content">
+        <div class="module-scenario">
+          <div class="scenario-label">Scenario</div>
+          <p>A colleague pastes a client&rsquo;s full trial balance &mdash; including company name and director details &mdash; into ChatGPT to &ldquo;quickly find the errors.&rdquo;</p>
+          <p class="scenario-q">What risks has this created?</p>
+        </div>
+        <div class="lesson-list">
+        <div class="lesson"><h4>4.1 &mdash; The Confidentiality Risk</h4><ul>
+          <li><strong>Data leakage</strong> &mdash; Information entered into AI tools may be stored or used for training</li>
+          <li><strong>Cloud processing</strong> &mdash; Most AI tools process data on external servers</li>
+          <li><strong>Prompt injection</strong> &mdash; Malicious inputs designed to extract sensitive data</li>
+        </ul></div>
+        <div class="lesson"><h4>4.2 &mdash; POPIA &amp; AI</h4><ul>
+          <li>Personal information entered into AI tools constitutes <strong>processing</strong> under POPIA</li>
+          <li>The AI provider becomes an <strong>operator</strong> (data processor)</li>
+          <li>Cross-border data transfers require adequate protection levels</li>
+          <li>You must have a <strong>lawful basis</strong> for processing client data through AI</li>
+        </ul></div>
+        <div class="lesson"><h4>4.3 &mdash; Practical Guidelines</h4><ul>
+          <li><strong>Never</strong> paste real client data (ID numbers, bank details, tax numbers) into public AI tools</li>
+          <li>Use enterprise/business versions with data protection agreements</li>
+          <li>Anonymise or use dummy data when testing</li>
+          <li>Check your firm&rsquo;s AI usage policy before using any new tool</li>
+          <li>Keep an internal register of AI tools used</li>
+          <li>Get informed consent from clients where AI is used on their data</li>
+        </ul></div>
+      </div>
+      <div class="quiz-section" data-quiz="4"><h4>Knowledge Check &mdash; Module 4</h4>
+        <div class="quiz-question" data-correct="a"><p>1. Under POPIA, an AI tool provider is typically classified as:</p><div class="quiz-options"><div class="quiz-option" data-value="a" onclick="selectAnswer(this)">a) Operator (data processor)</div><div class="quiz-option" data-value="b" onclick="selectAnswer(this)">b) Responsible party (data controller)</div><div class="quiz-option" data-value="c" onclick="selectAnswer(this)">c) Information regulator</div></div><div class="quiz-feedback"></div></div>
+        <div class="quiz-question" data-correct="c"><p>2. The safest approach when exploring AI with accounting data is:</p><div class="quiz-options"><div class="quiz-option" data-value="a" onclick="selectAnswer(this)">a) Use real data for accuracy</div><div class="quiz-option" data-value="b" onclick="selectAnswer(this)">b) Only use free AI tools</div><div class="quiz-option" data-value="c" onclick="selectAnswer(this)">c) Anonymise data or use dummy data</div></div><div class="quiz-feedback"></div></div>
+      </div>
+      <div class="module-nav"><h4>What do you want to do next?</h4><div class="module-nav-opts">
+        <button class="mnav-btn" onclick="completeModule(4)">&#10003; Complete &amp; continue</button>
+        <button class="mnav-btn" onclick="backToEntry()">&#9776; Main menu</button>
+      </div></div>
+      <button class="complete-btn" onclick="completeModule(4)" disabled id="complete-4">&#10003; Mark Module as Complete</button>
+      </div></div>
+    </div>
+
+    <!-- MODULE 5 -->
+    <div class="module" data-module="5">
+      <div class="module-header" onclick="toggleModule(5)">
+        <div class="module-icon red">&#9878;&#65039;</div>
+        <div class="module-info">
+          <h3>Module 5: Ethics, Bias &amp; Professional Responsibility</h3>
+          <p>Navigating the ethical landscape of AI</p>
+          <div class="time-est">&#9201; ~25 min</div>
+        </div>
+        <div class="module-status"><span class="status-badge locked" id="badge-5">Locked</span><span class="chevron">&#9660;</span></div>
+      </div>
+      <div class="module-body"><div class="module-content">
+        <div class="module-scenario">
+          <div class="scenario-label">Scenario</div>
+          <p>An AI-based credit scoring tool your client uses has been flagging applications from certain postal codes at a much higher rate. The areas happen to be lower-income communities.</p>
+          <p class="scenario-q">Is this an AI problem, a data problem, or both?</p>
+        </div>
+        <div class="lesson-list">
+        <div class="lesson"><h4>5.1 &mdash; AI Bias in Accounting Contexts</h4><ul>
+          <li><strong>Credit scoring</strong> &mdash; Models trained on biased data may perpetuate discrimination</li>
+          <li><strong>Hiring algorithms</strong> &mdash; May disadvantage certain demographic groups</li>
+          <li><strong>Fraud detection</strong> &mdash; May disproportionately flag certain regions</li>
+          <li><strong>Risk assessment</strong> &mdash; Historical patterns may not reflect current realities</li>
+        </ul></div>
+        <div class="lesson"><h4>5.2 &mdash; Professional Scepticism &amp; AI</h4><ul>
+          <li><strong>Never accept AI output at face value</strong> &mdash; always verify</li>
+          <li><strong>Understand the limitations</strong> &mdash; AI can be confidently wrong</li>
+          <li><strong>Document your review</strong> &mdash; record how AI was used and validated</li>
+          <li><strong>You remain accountable</strong> &mdash; AI is a tool, not a replacement for judgement</li>
+        </ul><div class="example-box"><strong>Key principle:</strong> If you sign off on AI-assisted work, you are taking professional responsibility &mdash; just as if an article clerk prepared it.</div></div>
+        <div class="lesson"><h4>5.3 &mdash; Ethical Frameworks for AI Use</h4><ul>
+          <li><strong>Transparency</strong> &mdash; Disclose when AI is used in professional work</li>
+          <li><strong>Fairness</strong> &mdash; Evaluate whether AI recommendations are equitable</li>
+          <li><strong>Accountability</strong> &mdash; Maintain clear human oversight</li>
+          <li><strong>Competence</strong> &mdash; Only use AI tools you understand sufficiently</li>
+          <li><strong>Due care</strong> &mdash; Same standard of care as manual work</li>
+        </ul></div>
+        <div class="lesson"><h4>5.4 &mdash; Regulatory Landscape</h4><ul>
+          <li><strong>EU AI Act</strong> &mdash; First comprehensive AI regulation, categorising by risk level</li>
+          <li><strong>South Africa</strong> &mdash; AI Policy Framework and ongoing POPIA enforcement</li>
+          <li><strong>IFAC &amp; IRBA</strong> &mdash; Guidance on AI use in audit and accounting</li>
+          <li><strong>IESBA</strong> &mdash; Developing AI-specific ethical guidance for the profession</li>
+        </ul></div>
+      </div>
+      <div class="quiz-section" data-quiz="5"><h4>Knowledge Check &mdash; Module 5</h4>
+        <div class="quiz-question" data-correct="b"><p>1. Who is accountable for AI-assisted work product?</p><div class="quiz-options"><div class="quiz-option" data-value="a" onclick="selectAnswer(this)">a) The AI tool provider</div><div class="quiz-option" data-value="b" onclick="selectAnswer(this)">b) The accountant who signs off</div><div class="quiz-option" data-value="c" onclick="selectAnswer(this)">c) Nobody &mdash; shared responsibility with no clear owner</div></div><div class="quiz-feedback"></div></div>
+        <div class="quiz-question" data-correct="a"><p>2. AI bias is a concern because:</p><div class="quiz-options"><div class="quiz-option" data-value="a" onclick="selectAnswer(this)">a) Biased training data may produce unfair outcomes</div><div class="quiz-option" data-value="b" onclick="selectAnswer(this)">b) It makes computers slower</div><div class="quiz-option" data-value="c" onclick="selectAnswer(this)">c) It only affects IT, not accountants</div></div><div class="quiz-feedback"></div></div>
+      </div>
+      <div class="module-nav"><h4>What do you want to do next?</h4><div class="module-nav-opts">
+        <button class="mnav-btn" onclick="completeModule(5)">&#10003; Complete &amp; continue</button>
+        <button class="mnav-btn" onclick="backToEntry()">&#9776; Main menu</button>
+      </div></div>
+      <button class="complete-btn" onclick="completeModule(5)" disabled id="complete-5">&#10003; Mark Module as Complete</button>
+      </div></div>
+    </div>
+
+    <!-- MODULE 6 -->
+    <div class="module" data-module="6">
+      <div class="module-header" onclick="toggleModule(6)">
+        <div class="module-icon teal">&#128640;</div>
+        <div class="module-info">
+          <h3>Module 6: Getting Started &mdash; Your AI Action Plan</h3>
+          <p>Practical next steps to begin your AI journey</p>
+          <div class="time-est">&#9201; ~15 min</div>
+        </div>
+        <div class="module-status"><span class="status-badge locked" id="badge-6">Locked</span><span class="chevron">&#9660;</span></div>
+      </div>
+      <div class="module-body"><div class="module-content">
+        <div class="module-scenario">
+          <div class="scenario-label">Scenario</div>
+          <p>You&rsquo;ve learned what AI can do, the risks involved, and your professional obligations. Monday morning, you sit down at your desk.</p>
+          <p class="scenario-q">What&rsquo;s your first move?</p>
+        </div>
+        <div class="lesson-list">
+        <div class="lesson"><h4>6.1 &mdash; Start With Low-Risk Experiments</h4><ul>
+          <li>Draft routine client emails with AI (review before sending)</li>
+          <li>Ask AI to explain a complex IFRS standard in plain language</li>
+          <li>Generate Excel formulas for common calculations</li>
+          <li>Summarise lengthy SARS binding rulings</li>
+          <li>Create meeting agendas and minutes from notes</li>
+        </ul></div>
+        <div class="lesson"><h4>6.2 &mdash; Build Skills Progressively</h4><ul>
+          <li><strong>Week 1&ndash;2:</strong> Try one AI tool for one simple task per day</li>
+          <li><strong>Month 1:</strong> Identify 3 repetitive tasks AI could assist with</li>
+          <li><strong>Month 2&ndash;3:</strong> Pilot AI on a specific engagement or project</li>
+          <li><strong>Ongoing:</strong> Stay informed via IRBA, IFAC, and CIBA updates</li>
+        </ul></div>
+        <div class="lesson"><h4>6.3 &mdash; Pre-Use Checklist</h4><ul>
+          <li>&#9744; Does my firm have an AI usage policy?</li>
+          <li>&#9744; Am I using an enterprise version with data protections?</li>
+          <li>&#9744; Have I anonymised client-identifiable data?</li>
+          <li>&#9744; Will I validate all AI output before use?</li>
+          <li>&#9744; Am I documenting AI use in working papers?</li>
+          <li>&#9744; Do I understand the tool enough to evaluate output?</li>
+          <li>&#9744; Have I considered whether client consent is needed?</li>
+        </ul></div>
+        <div class="lesson"><h4>6.4 &mdash; The Future-Ready Accountant</h4><p>AI will not replace accountants &mdash; but accountants who use AI will have a significant advantage. The profession is shifting from data processing to interpretation, advisory, and strategic thinking.</p><div class="example-box"><strong>Your competitive edge:</strong> Professional expertise + ethical grounding + AI fluency = the forward-thinking accountant.</div></div>
+      </div>
+      <div class="quiz-section" data-quiz="6"><h4>Knowledge Check &mdash; Module 6</h4>
+        <div class="quiz-question" data-correct="b"><p>1. The recommended approach to adopting AI is:</p><div class="quiz-options"><div class="quiz-option" data-value="a" onclick="selectAnswer(this)">a) Replace all manual processes immediately</div><div class="quiz-option" data-value="b" onclick="selectAnswer(this)">b) Start with low-risk experiments and build progressively</div><div class="quiz-option" data-value="c" onclick="selectAnswer(this)">c) Wait until it&rsquo;s mandatory</div></div><div class="quiz-feedback"></div></div>
+        <div class="quiz-question" data-correct="c"><p>2. Before using AI output in client work, you must:</p><div class="quiz-options"><div class="quiz-option" data-value="a" onclick="selectAnswer(this)">a) Make sure the AI tool is free</div><div class="quiz-option" data-value="b" onclick="selectAnswer(this)">b) Ask the AI if its answer is correct</div><div class="quiz-option" data-value="c" onclick="selectAnswer(this)">c) Review and validate all output yourself</div></div><div class="quiz-feedback"></div></div>
+      </div>
+      <div class="module-nav"><h4>What do you want to do next?</h4><div class="module-nav-opts">
+        <button class="mnav-btn" onclick="completeModule(6)">&#10003; Complete &amp; continue</button>
+        <button class="mnav-btn" onclick="backToEntry()">&#9776; Main menu</button>
+      </div></div>
+      <button class="complete-btn" onclick="completeModule(6)" disabled id="complete-6">&#10003; Mark Module as Complete</button>
+      </div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════ PHASE 3: POST-ASSESSMENT ═══════════ -->
+<div class="phase-section" id="phase-post">
+  <div class="course-wrapper">
+    <div class="assessment-card">
+      <h2>&#127941; Post-Course Assessment</h2>
+      <p class="subtitle">Let&rsquo;s see how much you&rsquo;ve learned! Answer these 10 questions to measure your growth. You need at least 70% to earn your certificate.</p>
+      <div id="postQuestions"></div>
+      <div style="text-align:center;">
+        <button class="primary-btn" id="submitPostBtn" onclick="submitPostAssessment()" disabled>Submit &amp; See My Results</button>
+      </div>
+      <div id="postResults" style="display:none;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ PHASE 4: DETAILS + CERTIFICATE ═══════════ -->
+<div class="phase-section" id="phase-cert">
+  <div class="course-wrapper">
+    <div id="detailsForm">
+      <div class="form-card">
+        <h2>&#127891; Claim Your Certificate</h2>
+        <p class="subtitle">Please provide your details below. This helps CIBA track participation and maintain our member database.</p>
+        <div class="form-group" id="fg-fullname">
+          <label>Full Name <span class="required">*</span></label>
+          <input type="text" id="inp-fullname" placeholder="e.g. Thandi Nkosi">
+          <div class="error-msg">Please enter your full name</div>
+        </div>
+        <div class="form-group" id="fg-email">
+          <label>Email Address <span class="required">*</span></label>
+          <input type="email" id="inp-email" placeholder="e.g. thandi@example.co.za">
+          <div class="error-msg">Please enter a valid email address</div>
+        </div>
+        <div class="form-group" id="fg-member">
+          <label>CIBA Membership Number <span class="required">*</span></label>
+          <input type="text" id="inp-member" placeholder="e.g. CIBA-12345">
+          <div class="error-msg">Please enter your membership number</div>
+        </div>
+        <div class="form-group" id="fg-company">
+          <label>Company / Firm Name</label>
+          <input type="text" id="inp-company" placeholder="e.g. Nkosi & Associates">
+        </div>
+        <div class="form-group" id="fg-designation">
+          <label>Professional Designation <span class="required">*</span></label>
+          <select id="inp-designation">
+            <option value="">— Select —</option>
+            <option value="CCFO">Chartered Chief Financial Officer (CCFO)</option>
+            <option value="CFM">Chartered Financial Manager (CFM)</option>
+            <option value="CBAP">Chartered Business Accountant in Practice (CBAP)</option>
+            <option value="CBAC">Chartered Business Accountant in Commerce (CBAC)</option>
+            <option value="CFAdmin">Chartered Financial Administrator (CFAdmin)</option>
+            <option value="CBK">Chartered Bookkeeper (CBK)</option>
+            <option value="Associate">CIBA Member (Associate Member)</option>
+            <option value="Student">CIBA Student</option>
+            <option value="Non-Member">Not a Member</option>
+          </select>
+          <div class="error-msg">Please select your designation</div>
+        </div>
+        <div class="form-group" id="fg-phone">
+          <label>Contact Number</label>
+          <input type="tel" id="inp-phone" placeholder="e.g. 082 123 4567">
+        </div>
+        <div class="form-check">
+          <input type="checkbox" id="inp-consent">
+          <label for="inp-consent">I consent to CIBA storing my details for record-keeping and communication purposes in accordance with POPIA. <span class="required">*</span></label>
+        </div>
+        <div class="form-group error" id="fg-consent" style="display:none;">
+          <div class="error-msg" style="display:block;">You must provide consent to proceed</div>
+        </div>
+        <div style="text-align:center; margin-top: 28px;">
+          <button class="primary-btn success-btn" onclick="submitDetails()">Generate My Certificate</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="certificate-section" id="certificateSection">
+      <div class="certificate-card">
+        <div class="trophy">&#127942;</div>
+        <h2>Certificate of Completion</h2>
+        <p>This certifies that</p>
+        <div class="cert-name" id="certName"></div>
+        <p>has successfully completed the</p>
+        <p><strong style="font-size:1.15rem;">AI Essentials for Accountants</strong></p>
+        <div class="line"></div>
+        <div style="display:flex;justify-content:center;gap:32px;flex-wrap:wrap;margin:16px 0;">
+          <div style="text-align:center;"><div style="font-size:0.75rem;opacity:0.6;text-transform:uppercase;letter-spacing:0.5px;">Pre-Assessment</div><div style="font-size:1.6rem;font-weight:800;color:#f78da7;" id="certPre"></div></div>
+          <div style="text-align:center;"><div style="font-size:0.75rem;opacity:0.6;text-transform:uppercase;letter-spacing:0.5px;">Improvement</div><div style="font-size:1.6rem;font-weight:800;color:var(--accent);" id="certGain"></div></div>
+          <div style="text-align:center;"><div style="font-size:0.75rem;opacity:0.6;text-transform:uppercase;letter-spacing:0.5px;">Post-Assessment</div><div style="font-size:1.6rem;font-weight:800;color:var(--success);" id="certPost"></div></div>
+        </div>
+        <div class="line"></div>
+        <p style="font-size:0.85rem; opacity:0.5;">CIBA Learning Programme &bull; <span id="certDate"></span></p>
+        <button class="download-cert-btn" onclick="downloadCertificate()">&#128190; Download Certificate (Print)</button>
+      </div>
+      <div style="margin-top: 30px;">
+        <p style="color: var(--text-light); font-size: 0.9rem;">Thank you for completing this course! Your results have been recorded.</p>
+        <button class="primary-btn" onclick="backToEntry()" style="margin-top:12px;">&#8592; Back to AI Ready Accountant</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>&copy; 2026 <a href="https://myciba.org" target="_blank">CIBA</a> &mdash; Chartered Institute for Business Accountants &bull; AI Essentials Course</footer>
+
+<script>
+/* ══ QUESTION BANKS ══ */
+const preQuestions = [
+  { q: "What does 'AI' stand for?", options: ["Automated Integration", "Artificial Intelligence", "Advanced Information", "Algorithmic Interface"], correct: 1 },
+  { q: "Which of these is an example of AI in everyday life?", options: ["A calculator", "A light switch", "A recommendation engine on Netflix", "A toaster"], correct: 2 },
+  { q: "What is Machine Learning?", options: ["A type of computer hardware", "AI that learns from data instead of following explicit rules", "A programming language", "A manual data entry process"], correct: 1 },
+  { q: "What is a 'hallucination' in the context of AI?", options: ["A visual effect in AI-generated images", "When AI generates plausible but factually incorrect output", "A hardware malfunction", "A type of AI virus"], correct: 1 },
+  { q: "Which accounting task can AI currently assist with?", options: ["Only basic calculations", "Invoice processing and transaction categorisation", "AI cannot assist with accounting tasks", "Only payroll processing"], correct: 1 },
+  { q: "What does POPIA stand for?", options: ["Protection of Personal Information Act", "Privacy of Professional Information Act", "Protocol of Public Information Access", "I'm not sure"], correct: 0 },
+  { q: "When using AI tools for client work, you should:", options: ["Paste all client data for best results", "Always trust AI output completely", "Anonymise data and verify all AI outputs", "Avoid AI tools entirely"], correct: 2 },
+  { q: "What is 'prompt engineering'?", options: ["Building AI hardware", "Crafting effective instructions to get better AI outputs", "A type of software engineering", "I'm not sure"], correct: 1 },
+  { q: "Who is responsible for AI-assisted work a professional signs off on?", options: ["The AI tool provider", "The professional who signs off", "Nobody — it's AI", "The client who requested the work"], correct: 1 },
+  { q: "What is the EU AI Act?", options: ["An AI chatbot built in Europe", "A comprehensive regulation categorising AI by risk level", "An AI tool for European accountants", "I'm not sure"], correct: 1 }
+];
+
+const postQuestions = [
+  { q: "Narrow AI (ANI) is best described as:", options: ["AI that can do anything a human can", "AI designed for a specific, focused task", "AI that generates creative content", "A theoretical future AI concept"], correct: 1 },
+  { q: "In Machine Learning, 'training data' is:", options: ["The final output from the AI", "The information used to teach an AI model to recognise patterns", "A manual instruction set", "The user interface of an AI tool"], correct: 1 },
+  { q: "A transformer-based AI model (like ChatGPT) works by:", options: ["Understanding meaning exactly like a human", "Predicting the most likely next word in a sequence", "Searching the internet in real-time", "Running pre-written scripts"], correct: 1 },
+  { q: "Which is NOT a recommended prompt engineering practice?", options: ["Being specific about the task", "Providing professional context", "Keeping the prompt as vague as possible", "Defining the output format"], correct: 2 },
+  { q: "AI can improve audit quality by:", options: ["Eliminating the need for auditors", "Analysing 100% of transactions rather than sampling", "Automatically signing off on statements", "Replacing audit standards"], correct: 1 },
+  { q: "Under POPIA, when you enter client data into an AI tool, the provider is:", options: ["The responsible party", "An operator (data processor)", "The information regulator", "Not covered by POPIA"], correct: 1 },
+  { q: "Before using an AI tool on client work, you should:", options: ["Just try it — you can undo later", "Check firm policy, anonymise data, and verify outputs", "Only use it if the client asks", "Wait for SARS to approve AI"], correct: 1 },
+  { q: "AI bias in accounting is a concern because:", options: ["It makes computers slower", "Models trained on biased data can produce unfair outcomes", "It only affects IT", "AI is always biased and unusable"], correct: 1 },
+  { q: "IESBA stands for:", options: ["International Ethics Standards Board for Accountants", "International Electronic Systems Board for AI", "Institute of Ethics and Standards for Business Administration", "I'm not sure"], correct: 0 },
+  { q: "The best approach to adopting AI in your practice is:", options: ["Avoid it until mandatory", "Replace all manual processes immediately", "Start with low-risk experiments and build progressively", "Only use AI for non-client work"], correct: 2 }
+];
+
+/* ══ STATE ══ */
+const TOTAL_MODULES = 6;
+let completedModules = new Set();
+let quizStates = {};
+let preScore = 0, postScore = 0, memberData = {};
+let courseStarted = false;
+
+/* ══ ENTRY / NAVIGATION ══ */
+function hideAll() {
+  document.getElementById('entryScreen').style.display = 'none';
+  document.querySelectorAll('.micro-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('courseHero').style.display = 'none';
+  document.querySelectorAll('.phase-section').forEach(p => p.classList.remove('active'));
+}
+
+function backToEntry() {
+  hideAll();
+  document.getElementById('entryScreen').style.display = 'flex';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showMicro(id) {
+  hideAll();
+  document.getElementById('micro-' + id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function startFullCourse() {
+  hideAll();
+  document.getElementById('courseHero').style.display = 'block';
+  if (!courseStarted) {
+    document.getElementById('phase-pre').classList.add('active');
+    courseStarted = true;
+  } else {
+    document.getElementById('phase-course').classList.add('active');
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function revealAnswer(btn) {
+  const box = btn.nextElementSibling;
+  box.classList.add('show');
+  btn.style.display = 'none';
+}
+
+/* ══ RENDER ASSESSMENTS ══ */
+function renderAssessment(containerId, questions, prefix) {
+  const c = document.getElementById(containerId);
+  let h = '';
+  questions.forEach((q, i) => {
+    h += '<div class="assessment-q" data-index="'+i+'" data-prefix="'+prefix+'"><p><span class="q-number">Q'+(i+1)+'.</span> '+q.q+'</p><div class="assessment-options">';
+    q.options.forEach((opt, j) => { h += '<div class="assessment-option" data-qindex="'+i+'" data-value="'+j+'" data-prefix="'+prefix+'" onclick="selectAssessmentAnswer(this)">'+opt+'</div>'; });
+    h += '</div></div>';
+  });
+  c.innerHTML = h;
+}
+
+function selectAssessmentAnswer(el) {
+  const parent = el.closest('.assessment-q');
+  parent.querySelectorAll('.assessment-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  const prefix = el.dataset.prefix;
+  const container = document.getElementById(prefix + 'Questions');
+  const answered = container.querySelectorAll('.assessment-option.selected').length;
+  const total = (prefix === 'pre') ? preQuestions.length : postQuestions.length;
+  document.getElementById('submit' + (prefix === 'pre' ? 'Pre' : 'Post') + 'Btn').disabled = (answered < total);
+}
+
+function submitPreAssessment() {
+  let score = 0;
+  const c = document.getElementById('preQuestions');
+  c.querySelectorAll('.assessment-q').forEach((q, i) => {
+    const s = q.querySelector('.assessment-option.selected');
+    if (s && parseInt(s.dataset.value) === preQuestions[i].correct) score++;
+  });
+  preScore = score;
+  const pct = Math.round((score / preQuestions.length) * 100);
+  let level, cls;
+  if (pct <= 40) { level = "Beginner"; cls = "low"; }
+  else if (pct <= 70) { level = "Intermediate"; cls = "mid"; }
+  else { level = "Advanced"; cls = "high"; }
+
+  const r = document.getElementById('preResults');
+  r.style.display = 'block';
+  r.innerHTML = '<div class="score-display"><div class="score-circle '+cls+'">'+pct+'%</div><div class="score-label">Your AI Readiness Level: '+level+'</div><div class="score-desc">You answered '+score+' out of '+preQuestions.length+' correctly. '+(pct<=40?"Don\'t worry — this course will take you from basics to confidence!":pct<=70?"Good foundation! The course will fill in the gaps.":"Impressive! The course will reinforce and add professional context.")+'</div><button class="primary-btn secondary" onclick="startCourseModules()" style="margin-top:24px;">&#9654;&#65039; Start the Course</button></div>';
+  document.getElementById('submitPreBtn').style.display = 'none';
+  c.querySelectorAll('.assessment-option').forEach(o => { o.style.pointerEvents='none'; o.style.opacity='0.7'; });
+  r.scrollIntoView({ behavior:'smooth', block:'center' });
+}
+
+function submitPostAssessment() {
+  let score = 0;
+  const c = document.getElementById('postQuestions');
+  c.querySelectorAll('.assessment-q').forEach((q, i) => {
+    const s = q.querySelector('.assessment-option.selected');
+    if (s && parseInt(s.dataset.value) === postQuestions[i].correct) score++;
+    q.querySelectorAll('.assessment-option').forEach((opt, j) => {
+      opt.style.pointerEvents = 'none';
+      if (j === postQuestions[i].correct) { opt.classList.add('selected'); opt.style.borderColor='var(--success)'; opt.style.background='rgba(6,214,160,0.08)'; }
+      else if (opt.classList.contains('selected') && j !== postQuestions[i].correct) { opt.style.borderColor='var(--danger)'; opt.style.background='rgba(239,71,111,0.06)'; }
+      else { opt.style.opacity='0.5'; }
+    });
+  });
+  postScore = score;
+  const postPct = Math.round((postScore/postQuestions.length)*100);
+  const prePct = Math.round((preScore/preQuestions.length)*100);
+  const gain = postPct - prePct;
+  const passed = postPct >= 70;
+
+  const r = document.getElementById('postResults');
+  r.style.display = 'block';
+  r.innerHTML = '<div class="score-display"><div class="comparison-row"><div class="comparison-box"><div class="comp-label">Pre-Assessment</div><div class="comp-score pre-color">'+prePct+'%</div></div><div class="comparison-box"><div class="comp-label">Improvement</div><div class="comp-score arrow-color">'+(gain>=0?'+':'')+gain+'%</div></div><div class="comparison-box"><div class="comp-label">Post-Assessment</div><div class="comp-score post-color">'+postPct+'%</div></div></div><div class="score-label" style="margin-top:16px;">'+(passed?'Congratulations — you passed!':'You need 70% to earn your certificate')+'</div><div class="score-desc">'+(passed?'You scored '+postPct+'% — '+(gain>=0?'a '+gain+'% improvement':'a strong result')+'. Claim your certificate!':'You scored '+postPct+'%, but need 70%. Review the modules and try again.')+'</div>'+(passed?'<button class="primary-btn success-btn" onclick="goToCertificate()" style="margin-top:20px;">&#127891; Claim My Certificate</button>':'<button class="primary-btn secondary" onclick="retryPostAssessment()" style="margin-top:20px;">&#128260; Review &amp; Retry</button>')+'</div>';
+  document.getElementById('submitPostBtn').style.display = 'none';
+  r.scrollIntoView({ behavior:'smooth', block:'center' });
+}
+
+function retryPostAssessment() {
+  document.getElementById('submitPostBtn').style.display = '';
+  document.getElementById('submitPostBtn').disabled = true;
+  document.getElementById('postResults').style.display = 'none';
+  renderAssessment('postQuestions', postQuestions, 'post');
+  window.scrollTo({ top: document.getElementById('phase-post').offsetTop, behavior:'smooth' });
+}
+
+/* ══ PHASES ══ */
+function showPhase(id) {
+  document.querySelectorAll('.phase-section').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior:'smooth' });
+}
+
+function startCourseModules() {
+  document.querySelectorAll('.phase-section').forEach(p => p.classList.remove('active'));
+  document.getElementById('phase-course').classList.add('active');
+  window.scrollTo({ top: 0, behavior:'smooth' });
+}
+
+function goToPostAssessment() {
+  document.querySelectorAll('.phase-section').forEach(p => p.classList.remove('active'));
+  document.getElementById('phase-post').classList.add('active');
+  window.scrollTo({ top: 0, behavior:'smooth' });
+}
+
+function goToCertificate() {
+  document.querySelectorAll('.phase-section').forEach(p => p.classList.remove('active'));
+  document.getElementById('phase-cert').classList.add('active');
+  window.scrollTo({ top: 0, behavior:'smooth' });
+}
+
+/* ══ MODULES ══ */
+function initQuizStates() {
+  for (let m = 1; m <= TOTAL_MODULES; m++) {
+    const s = document.querySelector('.quiz-section[data-quiz="'+m+'"]');
+    if (s) quizStates[m] = { answered: 0, total: s.querySelectorAll('.quiz-question').length };
+  }
+}
+
+function toggleModule(id) {
+  if (id > 1 && !completedModules.has(id-1)) {
+    const b = document.getElementById('badge-'+id);
+    b.style.animation='none'; b.offsetHeight; b.style.animation='shake 0.4s ease';
+    return;
+  }
+  document.querySelector('.module[data-module="'+id+'"]').classList.toggle('open');
+}
+
+function selectAnswer(el) {
+  const question = el.closest('.quiz-question');
+  if (question.classList.contains('answered')) return;
+  const correct = question.dataset.correct, selected = el.dataset.value;
+  const feedback = question.querySelector('.quiz-feedback');
+  const moduleId = parseInt(el.closest('.module').dataset.module);
+  question.classList.add('answered');
+  question.querySelectorAll('.quiz-option').forEach(opt => { opt.classList.add('disabled'); if (opt.dataset.value===correct) opt.classList.add('correct'); });
+  if (selected===correct) { feedback.textContent='\u2713 Correct!'; feedback.className='quiz-feedback show correct'; }
+  else { el.classList.add('incorrect'); feedback.textContent='\u2717 Not quite — correct answer highlighted above.'; feedback.className='quiz-feedback show incorrect'; }
+  quizStates[moduleId].answered++;
+  if (quizStates[moduleId].answered >= quizStates[moduleId].total) document.getElementById('complete-'+moduleId).disabled = false;
+}
+
+function completeModule(id) {
+  if (document.getElementById('complete-'+id).disabled) return;
+  completedModules.add(id);
+  document.getElementById('badge-'+id).textContent='Completed';
+  document.getElementById('badge-'+id).className='status-badge completed';
+  setTimeout(() => document.querySelector('.module[data-module="'+id+'"]').classList.remove('open'), 300);
+  if (id < TOTAL_MODULES) { const nb=document.getElementById('badge-'+(id+1)); nb.textContent='Available'; nb.className='status-badge available'; }
+  updateProgress();
+  if (completedModules.size === TOTAL_MODULES) {
+    setTimeout(() => {
+      const w = document.querySelector('#phase-course .course-wrapper');
+      if (!document.getElementById('postPrompt')) {
+        const d = document.createElement('div'); d.id='postPrompt'; d.className='assessment-card'; d.style.textAlign='center'; d.style.marginTop='20px';
+        d.innerHTML='<h2 style="margin-bottom:10px;">&#127881; All Modules Complete!</h2><p style="color:var(--text-light);margin-bottom:20px;">Excellent work! Now take the post-assessment to measure your growth and earn your certificate.</p><button class="primary-btn success-btn" onclick="goToPostAssessment()">&#128221; Take Post-Assessment</button>';
+        w.appendChild(d);
+      }
+      document.getElementById('postPrompt').scrollIntoView({ behavior:'smooth', block:'center' });
+    }, 500);
+  }
+}
+
+function updateProgress() {
+  const pct = Math.round((completedModules.size/TOTAL_MODULES)*100);
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressText').textContent = pct+'%';
+}
+
+/* ══ MEMBER DETAILS ══ */
+function submitDetails() {
+  let valid = true;
+  const fields = [
+    { id:'fullname', req:true, fn: v=>v.trim().length>=2 },
+    { id:'email', req:true, fn: v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
+    { id:'member', req:true, fn: v=>v.trim().length>=3 },
+    { id:'designation', req:true, fn: v=>v!=='' }
+  ];
+  fields.forEach(f => {
+    const fg=document.getElementById('fg-'+f.id), inp=document.getElementById('inp-'+f.id);
+    if (f.req && !f.fn(inp.value)) { fg.classList.add('error'); valid=false; } else { fg.classList.remove('error'); }
+  });
+  const consent = document.getElementById('inp-consent').checked;
+  const fgc = document.getElementById('fg-consent');
+  if (!consent) { fgc.style.display='block'; valid=false; } else { fgc.style.display='none'; }
+  if (!valid) return;
+
+  memberData = {
+    fullName: document.getElementById('inp-fullname').value.trim(),
+    email: document.getElementById('inp-email').value.trim(),
+    memberNumber: document.getElementById('inp-member').value.trim(),
+    company: document.getElementById('inp-company').value.trim(),
+    designation: document.getElementById('inp-designation').value,
+    designationLabel: document.getElementById('inp-designation').options[document.getElementById('inp-designation').selectedIndex].text,
+    phone: document.getElementById('inp-phone').value.trim(),
+    preScore: Math.round((preScore/preQuestions.length)*100),
+    postScore: Math.round((postScore/postQuestions.length)*100),
+    completedDate: new Date().toLocaleDateString('en-ZA',{year:'numeric',month:'long',day:'numeric'})
+  };
+
+  console.log('=== CIBA AI COURSE — MEMBER DATA ===');
+  console.log(JSON.stringify(memberData, null, 2));
+
+  document.getElementById('detailsForm').style.display='none';
+  document.getElementById('certName').textContent = memberData.fullName;
+  document.getElementById('certPre').textContent = memberData.preScore+'%';
+  document.getElementById('certPost').textContent = memberData.postScore+'%';
+  document.getElementById('certGain').textContent = (memberData.postScore-memberData.preScore>=0?'+':'')+(memberData.postScore-memberData.preScore)+'%';
+  document.getElementById('certDate').textContent = memberData.completedDate;
+  document.getElementById('certificateSection').classList.add('show');
+  document.getElementById('certificateSection').scrollIntoView({ behavior:'smooth', block:'center' });
+}
+
+/* ══ DOWNLOAD CERTIFICATE ══ */
+function downloadCertificate() {
+  const certHTML = `<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Certificate - ${memberData.fullName}</title>
+<style>
+@media screen { body { display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;background:#f0f4f8; } }
+@media print { @page { size:landscape;margin:0; } body { margin:0;background:#fff; } .cert { box-shadow:none !important;border-radius:0 !important;min-height:100vh; } .no-print { display:none !important; } }
+body { font-family:'Segoe UI',system-ui,sans-serif;margin:0; }
+.cert { max-width:800px;width:100%;padding:60px 50px;background:linear-gradient(135deg,#0A2662,#235390);border-radius:20px;color:#fff;text-align:center;box-shadow:0 12px 48px rgba(10,38,98,.3);position:relative;overflow:hidden; }
+.cert::before { content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5l5 10 10 2-7 8 1 11-9-5-9 5 1-11-7-8 10-2z' fill='rgba(255,255,255,0.03)'/%3E%3C/svg%3E");pointer-events:none; }
+.cert > * { position:relative; }
+.trophy { font-size:4rem;margin-bottom:20px; }
+h2 { font-size:1.8rem;margin-bottom:10px; }
+p { opacity:.85;font-size:1rem;margin:6px 0; }
+.name { font-size:1.5rem;font-weight:800;color:#BAEC11;margin:16px 0; }
+.line { height:2px;background:rgba(255,255,255,.2);margin:24px auto;width:60%; }
+.scores { display:flex;justify-content:center;gap:40px;margin:20px 0; }
+.sb { text-align:center; }
+.sb .lbl { font-size:.75rem;opacity:.6;text-transform:uppercase;letter-spacing:.5px; }
+.sb .val { font-size:1.6rem;font-weight:800; }
+.pre { color:#f78da7; }
+.gain { color:#BAEC11; }
+.post { color:#06d6a0; }
+.print-btn { display:inline-block;margin-top:24px;padding:12px 28px;background:#BAEC11;color:#0A2662;border:none;border-radius:8px;font-size:1rem;font-weight:700;cursor:pointer; }
+</style></head><body>
+<div class="cert">
+<div class="trophy">&#127942;</div>
+<h2>Certificate of Completion</h2>
+<p>This certifies that</p>
+<div class="name">${memberData.fullName}</div>
+<p>has successfully completed the</p>
+<p><strong style="font-size:1.15rem">AI Essentials for Accountants</strong></p>
+<div class="line"></div>
+<div class="scores">
+<div class="sb"><div class="lbl">Pre-Assessment</div><div class="val pre">${memberData.preScore}%</div></div>
+<div class="sb"><div class="lbl">Improvement</div><div class="val gain">${memberData.postScore-memberData.preScore>=0?"+":""}${memberData.postScore-memberData.preScore}%</div></div>
+<div class="sb"><div class="lbl">Post-Assessment</div><div class="val post">${memberData.postScore}%</div></div>
+</div>
+<div class="line"></div>
+<p style="font-size:.85rem;opacity:.5">Member: ${memberData.memberNumber} &bull; ${memberData.designationLabel}</p>
+<p style="font-size:.85rem;opacity:.5">CIBA Learning Programme &bull; ${memberData.completedDate}</p>
+<button class="print-btn no-print" onclick="window.print()">&#128424; Print Certificate</button>
+</div></body></html>`;
+
+  const blob = new Blob([certHTML], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'CIBA_AI_Certificate_' + memberData.fullName.replace(/\s+/g, '_') + '.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/* ══ INIT ══ */
+renderAssessment('preQuestions', preQuestions, 'pre');
+renderAssessment('postQuestions', postQuestions, 'post');
+initQuizStates();
+</script>
+</body>
+</html>
